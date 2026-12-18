@@ -22,5 +22,18 @@
   "orphan_customer_ids": 30,
   "orphan_amount": 37828.86,
   "dup_cust_extra_rows": 704,
-  "dup_cust_revenue_inflation": 16532.99
+  "dup_cust_revenue_inflation": 16532.99,
+  "completed_known_orders": 29718,
+  "total_completed_revenue": 1354983.42,
+  "median_gap_all": 9.0,
+  "median_gap_completed": 19.0,
+  "top_month": 6,
+  "top_month_revenue": 118822.23,
+  "top_city": "Lənkəran",
+  "top_city_revenue": 363126.83,
+  "top_cell": [
+    "Lənkəran",
+    2
+  ],
+  "top_cell_revenue": 33830.4
 }
