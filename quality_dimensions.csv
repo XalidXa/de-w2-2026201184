@@ -1,0 +1,11 @@
+﻿ölçü,problem,say,necə_yoxlanıldı
+Tamlıq,orders.amount 'N/A',168,isna().sum() / to_numeric(errors='coerce')
+Tamlıq,customers.email boş,87,isna().sum()
+Unikallıq,orders tam dublikat,366,duplicated()
+Unikallıq,customers tam dublikat,27,duplicated()
+Düzgünlük,mənfi məbləğ,303,amount <= 0
+Ardıcıllıq,şəhər fərqli yazılış,1328,value_counts() + xəritə
+Ardıcıllıq,status hərf registri,15288,value_counts()
+Ardıcıllıq,telefon fərqli format,1461,nümunə + regex
+Vaxtında olma,tarix 2027 (gələcək),126,order_date.dt.year != 2026
+Dəqiqlik,outlier (~500x məbləğ),131,"log-IQR, hədd 1501.46"
