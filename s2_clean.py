@@ -57,11 +57,55 @@ def clean_customers(raw: pd.DataFrame, stats: dict) -> pd.DataFrame:
     return df
 
 
+def clean_orders(raw: pd.DataFrame, stats: dict) -> pd.DataFrame:
+    df = raw.copy()
+    df["order_date"] = pd.to_datetime(df["order_date"], format="%d.%m.%Y")
+
+    # --- ADDIM O1: sifariş dublikatları ---
+    n0 = len(df)
+    assert df.duplicated().sum() == df.duplicated("order_id").sum()
+    dup = df.duplicated(keep="first")
+    df = df[~dup].reset_index(drop=True)
+    stats["ord_dup"] = int(dup.sum())
+    log("O1 sifariş dublikatı sil", n0, len(df), int(dup.sum()),
+        "Eyni order_id və eyni məzmun iki dəfə yazılıb; gəliri şişirdir")
+    # --- ADDIM O2: status hərf registri ---
+    n0 = len(df)
+    st = df["status"].str.strip().str.lower()
+    changed = int((st != df["status"]).sum())
+    df["status"] = st
+    stats["status_case_fixed"] = changed
+    log("O2 status kiçik hərf", n0, len(df), changed,
+        "'Completed' və 'completed' eyni statusdur; düzəldilməsə tamamlanmış sifarişlərin bir hissəsi itər")
+    # --- ADDIM O3: boş (N/A) məbləğ ---
+    n0 = len(df)
+    amt = pd.to_numeric(df["amount"], errors="coerce")
+    bad = amt.isna()
+    df["amount"] = amt
+    df = df[~bad].reset_index(drop=True)
+    stats["amount_na"] = int(bad.sum())
+    log("O3 boş məbləği sil", n0, len(df), int(bad.sum()),
+        "Məbləğ 'N/A'. Düzgün dəyəri bilmirik; median ilə doldurmaq saxta gəlir yaradardı")
+    # --- ADDIM O4: mənfi məbləğ ---
+    n0 = len(df)
+    neg = df["amount"] <= 0
+    df = df[~neg].reset_index(drop=True)
+    stats["amount_negative"] = int(neg.sum())
+    log("O4 mənfi məbləği sil", n0, len(df), int(neg.sum()),
+        "Sifariş məbləği mənfi ola bilməz; qaytarma statusu da yoxdur, ona görə xəta sayıldı")
+    return df
+
+
 if __name__ == "__main__":
     sid = get_id()
     stats = {}
-    cust = clean_customers(pd.read_json(f"customers_{sid}.jsonl", lines=True), stats)
+    raw_c = pd.read_json(f"customers_{sid}.jsonl", lines=True)
+    raw_o = pd.read_csv(f"orders_{sid}.csv")
+    cust = clean_customers(raw_c, stats)
+    orders = clean_orders(raw_o, stats)
     cust.to_csv(f"customers_clean_{sid}.csv", index=False)
+    orders.to_csv(f"orders_clean_{sid}.csv", index=False)
     pd.DataFrame(LOG).to_csv("cleaning_log.csv", index=False, encoding="utf-8-sig")
     print(pd.DataFrame(LOG).to_string(index=False))
-    print(f"customers: {len(pd.read_json(f'customers_{sid}.jsonl', lines=True))} -> {len(cust)}")
+    print(f"orders:    {len(raw_o)} -> {len(orders)}")
+    print(f"customers: {len(raw_c)} -> {len(cust)}")

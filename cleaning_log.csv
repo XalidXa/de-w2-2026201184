@@ -3,3 +3,7 @@ C1 müştəri dublikatı sil,2211,2184,27,Eyni customer_id və eyni məzmun iki 
 C2 şəhər standartlaşdır,2184,2184,1328,"BAKU/baki/' Bakı ' kimi yazılışlar 4 standart şəhərə (Bakı, Gəncə, Sumqayıt, Lənkəran) gətirildi"
 C3 telefon formatı,2184,2184,1461,"3 fərqli format (+994 50 ..., 050-..., (055) ...) vahid '+994 XX XXXXXXX' formatına"
 C4 boş email (saxla),2184,2184,87,Email gəlir hesabına təsir etmir; müştərini silmək sifarişləri itirərdi. Boş saxlanıldı
+O1 sifariş dublikatı sil,61550,61184,366,Eyni order_id və eyni məzmun iki dəfə yazılıb; gəliri şişirdir
+O2 status kiçik hərf,61184,61184,15288,'Completed' və 'completed' eyni statusdur; düzəldilməsə tamamlanmış sifarişlərin bir hissəsi itər
+O3 boş məbləği sil,61184,61016,168,Məbləğ 'N/A'. Düzgün dəyəri bilmirik; median ilə doldurmaq saxta gəlir yaradardı
+O4 mənfi məbləği sil,61016,60713,303,"Sifariş məbləği mənfi ola bilməz; qaytarma statusu da yoxdur, ona görə xəta sayıldı"
