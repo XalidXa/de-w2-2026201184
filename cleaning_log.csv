@@ -7,3 +7,5 @@ O1 sifariş dublikatı sil,61550,61184,366,Eyni order_id və eyni məzmun iki d�
 O2 status kiçik hərf,61184,61184,15288,'Completed' və 'completed' eyni statusdur; düzəldilməsə tamamlanmış sifarişlərin bir hissəsi itər
 O3 boş məbləği sil,61184,61016,168,Məbləğ 'N/A'. Düzgün dəyəri bilmirik; median ilə doldurmaq saxta gəlir yaradardı
 O4 mənfi məbləği sil,61016,60713,303,"Sifariş məbləği mənfi ola bilməz; qaytarma statusu da yoxdur, ona görə xəta sayıldı"
+O5 outlier sil,60713,60582,131,"Məbləğ > 1501.46 (log-IQR qaydası, K=3.0); median 33.18-dən təxminən 500 dəfə böyük"
+O6 yanlış tarixi sil,60582,60456,126,"Tarix 2026 dövründən kənardadır (2027) — gələcək tarix, vaxtında olma pozuntusu"
