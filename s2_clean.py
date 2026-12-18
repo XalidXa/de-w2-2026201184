@@ -29,6 +29,31 @@ def clean_customers(raw: pd.DataFrame, stats: dict) -> pd.DataFrame:
     stats["cust_dup"] = int(dup.sum())
     log("C1 müştəri dublikatı sil", n0, len(df), int(dup.sum()),
         "Eyni customer_id və eyni məzmun iki dəfə yazılıb; qalsa birləşdirmədə sifarişlər ikiqat sayılar")
+    # --- ADDIM C2: şəhər adlarını standartlaşdır ---
+    n0 = len(df)
+    mapped = df["city"].map(norm_city)
+    assert mapped.notna().all(), "xəritədə olmayan şəhər yazılışı var"
+    changed = int((mapped != df["city"]).sum())
+    df["city"] = mapped
+    stats["city_variants_fixed"] = changed
+    log("C2 şəhər standartlaşdır", n0, len(df), changed,
+        "BAKU/baki/' Bakı ' kimi yazılışlar 4 standart şəhərə (Bakı, Gəncə, Sumqayıt, Lənkəran) gətirildi")
+    # --- ADDIM C3: telefon formatı ---
+    n0 = len(df)
+    digits = df["phone"].str.replace(r"\D", "", regex=True).str.replace(r"^(994|0)", "", regex=True)
+    assert (digits.str.len() == 9).all()
+    new_phone = "+994 " + digits.str[:2] + " " + digits.str[2:]
+    changed = int((new_phone != df["phone"]).sum())
+    df["phone"] = new_phone
+    stats["phone_fixed"] = changed
+    log("C3 telefon formatı", n0, len(df), changed,
+        "3 fərqli format (+994 50 ..., 050-..., (055) ...) vahid '+994 XX XXXXXXX' formatına")
+    # --- ADDIM C4: boş email (silmirik) ---
+    n0 = len(df)
+    n_null = int(df["email"].isna().sum())
+    stats["email_null"] = n_null
+    log("C4 boş email (saxla)", n0, len(df), n_null,
+        "Email gəlir hesabına təsir etmir; müştərini silmək sifarişləri itirərdi. Boş saxlanıldı")
     return df
 
 
